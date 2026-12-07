@@ -56,7 +56,7 @@ bool g_hideLastKnown = false;  // hide (last known) / asleep devices from taskba
 std::wstring g_widgetMonitor = L"all";  // which taskbars show the widget: "all", "main" or one monitor id
 bool g_widgetBackground = false;  // draw a plate behind the taskbar text (transparent taskbar themes)
 bool g_stacked = false;      // icon above the percentage (menu option)
-bool g_brandColors = false;  // off by default; known brands get their color (Razer green, Logitech blue, ...)
+bool g_brandColors = true;  // ON by default in this fork; known brands get their color (Razer green, Logitech blue, ...)
 
 struct TrayEntry {
     UINT uid = 0;
@@ -186,7 +186,7 @@ void SetWidgetMonitor(const std::wstring& v) {
 }
 bool LoadStacked() { return LoadBoolSetting(L"StackedLayout", false); }
 void SaveStacked(bool on) { SaveBoolSetting(L"StackedLayout", on); }
-bool LoadBrandColors() { return LoadBoolSetting(L"BrandColors", false); }
+bool LoadBrandColors() { return LoadBoolSetting(L"BrandColors", true); }
 void SaveBrandColors(bool on) { SaveBoolSetting(L"BrandColors", on); }
 
 bool AutostartEnabled() {

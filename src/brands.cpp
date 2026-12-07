@@ -24,6 +24,8 @@ const BrandStyle kBrands[] = {
     { Accent::Jbl,          L"JBL",          { 255,  61,   0 }, { 204,  52,   0 } },  // #FF3D00
     { Accent::CoolerMaster, L"Cooler Master",{ 157, 107, 255 }, { 106,  43, 217 } },  // purple
     { Accent::Steam,        L"Steam",        {  26, 159, 255 }, {  11, 111, 191 } },  // #1A9FFF
+    { Accent::Xiaomi,       L"Xiaomi",       { 255, 105,   0 }, { 190,  70,   0 } },  // #FF6900 Xiaomi orange; darker shade for light taskbar
+    { Accent::Vxe,          L"VXE",          { 127, 212, 183 }, {  45, 135, 110 } },  // #7FD4B7 from user; darker shade for light taskbar
 };
 
 std::wstring Lower(std::wstring s) {
@@ -61,6 +63,7 @@ const KeyRule kKeys[] = {
     { L"jbl:", Accent::Jbl },
     { L"coolermaster:", Accent::CoolerMaster },
     { L"steam:", Accent::Steam },
+    { L"kysona:373B:1085", Accent::Vxe },  // VXE R1SE+ 1k dongle (reported as "Wireless mouse -1k dongle")
 };
 
 // Vendor ids that only one of these brands uses. Shared ones are left to the name check:
@@ -110,6 +113,10 @@ const NameRule kNames[] = {
     { L"jbl", How::Word, Accent::Jbl },
     { L"cooler master", How::Contains, Accent::CoolerMaster }, { L"coolermaster", How::Contains, Accent::CoolerMaster },
     { L"steam controller", How::Contains, Accent::Steam },
+    // Xiaomi / Redmi devices often keep their Chinese name in Windows Bluetooth (e.g. "小米 Air4 SE").
+    { L"小米", How::Contains, Accent::Xiaomi }, { L"xiaomi", How::Contains, Accent::Xiaomi },
+    { L"redmi", How::Contains, Accent::Xiaomi }, { L"米家", How::Contains, Accent::Xiaomi },
+    { L"vxe", How::Contains, Accent::Vxe }, { L"r1se", How::Contains, Accent::Vxe },
 };
 
 bool Matches(const std::wstring& n, const NameRule& r) {

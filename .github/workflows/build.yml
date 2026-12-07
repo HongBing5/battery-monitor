@@ -1,8 +1,9 @@
 name: build
 
 on:
+  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, xiaomi-colors]
     tags: ["v*"]
   pull_request:
 
