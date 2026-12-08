@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "brands.h"
 #include "devices.h"
 #include "i18n.h"
 #include "labels.h"
@@ -460,7 +461,13 @@ void UpdateWidget() {
     std::vector<TrayEntry*> list = OrderedEntries(true);
     // Two devices of one kind share an icon: give each a tiny caption so they can be told apart.
     std::vector<LabelInput> labelIn;
-    for (auto* e : list) labelIn.push_back({ e->st.kind, e->st.name });
+    std::vector<Accent> accents;
+    for (auto* e : list) {
+        Accent a = AccentFor(e->st);
+        accents.push_back(a);
+        const wchar_t* brand = ShortBrandOf(a);
+        labelIn.push_back({ e->st.kind, e->st.name, brand ? brand : L"" });
+    }
     std::vector<std::wstring> labels = ShortLabels(labelIn, 3);
     std::vector<WidgetItem> items;
     std::wstring tip;
@@ -474,7 +481,7 @@ void UpdateWidget() {
         it.low = !it.charging && it.percent >= 0 && it.percent <= LOW_BATTERY;
         it.bluetooth = e->st.via == L"Bluetooth";
         it.label = labels[items.size()];
-        it.accent = AccentFor(e->st);
+        it.accent = accents[items.size()];
         items.push_back(it);
         if (!tip.empty()) tip += L"\n";
         tip += e->st.name + L": " + StatusText(*e);

@@ -151,6 +151,14 @@ const BrandStyle& StyleOf(Accent a) {
     return kBrands[0];
 }
 
+const wchar_t* ShortBrandOf(Accent a) {
+    switch (a) {
+        case Accent::Vxe:    return L"VXE";
+        case Accent::Xiaomi: return L"小米";
+        default:             return nullptr;
+    }
+}
+
 BrandColor AccentColor(Accent a, bool lightTaskbar) {
     const BrandStyle& b = StyleOf(a);
     return lightTaskbar ? b.light : b.dark;

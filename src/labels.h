@@ -9,6 +9,9 @@
 struct LabelInput {
     DeviceKind kind;
     std::wstring name;
+    // Optional short brand caption (e.g. "VXE", "小米"). Only used for a device whose Windows name
+    // does not say the brand clearly; empty keeps the name-derived caption.
+    std::wstring brand;
 };
 
 // One caption per input, in the same order. A device gets a caption only when another device of the same
@@ -16,4 +19,5 @@ struct LabelInput {
 // distinct within a kind: the first significant word of the name when that tells them apart (maker and
 // generic words like "Wireless" or "Mouse" are skipped), then more words, then a trailing number in the
 // name ("Xbox controller 2" -> "2"), and finally 1, 2, 3... in input order (two identical "DualSense").
+// A supplied `brand` replaces the name-derived caption when doing so keeps captions distinct.
 std::vector<std::wstring> ShortLabels(const std::vector<LabelInput>& items, size_t maxChars = 3);

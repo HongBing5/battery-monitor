@@ -94,6 +94,16 @@ std::vector<std::wstring> ShortLabels(const std::vector<LabelInput>& items, size
                 for (size_t n = 0; n < idx.size(); n++) pick.push_back(std::to_wstring(n + 1));
             }
         }
+        // A known brand whose Windows name is generic ("Wireless mouse -1k dongle" for a VXE mouse)
+        // gets its short brand caption instead, as long as all captions in this kind stay distinct.
+        if (!pick.empty()) {
+            std::vector<std::wstring> withBrand = pick;
+            for (size_t n = 0; n < idx.size(); n++) {
+                const std::wstring& brand = items[idx[n]].brand;
+                if (!brand.empty()) withBrand[n] = Clip(brand, maxChars);
+            }
+            if (AllDistinct(withBrand)) pick = withBrand;
+        }
         for (size_t n = 0; n < idx.size(); n++) out[idx[n]] = pick[n];
     }
     return out;

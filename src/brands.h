@@ -26,3 +26,7 @@ BrandColor AccentColor(Accent a, bool lightTaskbar);
 
 // Picks the brand from the driver key ("steelseries:..."), then the USB / Bluetooth vendor id, then the name.
 Accent BrandOf(const DeviceStatus& s);
+
+// A very short brand caption for the taskbar icon of a known device, or nullptr when the brand has no
+// caption better than the one derived from the Windows device name. Current captions: VXE / 小米.
+const wchar_t* ShortBrandOf(Accent a);

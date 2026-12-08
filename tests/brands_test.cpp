@@ -64,6 +64,20 @@ int main() {
     Expect(L"bt:{x}", L"Bose QC Ultra Headphones", 0, K::Headset, Accent::None);
     Expect(L"bt:{x}", L"Pixel Buds Pro", 0, K::Headset, Accent::None);
 
+    // Short captions for the taskbar: only VXE and Xiaomi override the name-derived caption.
+    if (!ShortBrandOf(Accent::Vxe) || std::wstring(ShortBrandOf(Accent::Vxe)) != L"VXE") {
+        failures++;
+        puts("FAIL ShortBrandOf(Vxe)");
+    }
+    if (!ShortBrandOf(Accent::Xiaomi) || std::wstring(ShortBrandOf(Accent::Xiaomi)) != L"小米") {
+        failures++;
+        puts("FAIL ShortBrandOf(Xiaomi)");
+    }
+    if (ShortBrandOf(Accent::Razer) != nullptr) {
+        failures++;
+        puts("FAIL ShortBrandOf(Razer) should be null");
+    }
+
     if (failures) {
         fwprintf(stderr, L"%d brand test(s) failed\n", failures);
         return 1;
