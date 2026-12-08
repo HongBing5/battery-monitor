@@ -66,14 +66,14 @@ jobs:
           path: dist
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          name: v1.0.9-hb1 - Xiaomi/VXE colors (HB maintenance)
+          name: ${{ github.ref_name }} - HongBing 维护版
           files: dist/*
           body: |
-            First HongBing maintenance build, based on Wireless Battery 1.0.8.
+            HongBing 维护版构建，基于 Wireless Battery（原项目已停止维护）。
 
-            - Add Xiaomi brand color (#FF6900) with name rules for Xiaomi / Redmi / 米家.
-            - Add VXE brand color (#7FD4B7) for VXE R1SE+ and dongle 373B:1085.
-            - Brand colors are enabled by default.
-            - GitHub Actions: manual run and automatic package build.
+            本次更新内容见 [CHANGELOG.md](https://github.com/HongBing5/battery-monitor/blob/main/CHANGELOG.md)。
+            安装与使用说明见仓库首页 README。
 
-            Note: Xiaomi Air4 SE does not expose a battery level to Windows yet, so it will not appear on the taskbar.
+            已知限制：小米 Air4 SE 目前不向 Windows 暴露电量，任务栏不会显示。
+
+            提示：安装包未做代码签名，SmartScreen 拦截时选「更多信息 → 仍要运行」。
