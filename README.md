@@ -4,7 +4,7 @@
 
 ![任务栏显示效果](docs/screenshot.png)
 
-> 这是原项目的 HongBing 维护版：新增了小米、VXE 品牌配色，并把品牌颜色改为默认开启。原项目已停止维护，本仓库继续更新。
+> 这是基于 [krisgfx9/Wireless-Device-Battery-Monitor](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) 的 HongBing 维护版：新增了小米、VXE 品牌配色，并把品牌颜色改为默认开启。原项目仍在更新；本仓库主要面向中文用户，补充国内常见设备配色与使用说明。
 
 ## 下载与安装
 

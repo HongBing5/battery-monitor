@@ -69,7 +69,7 @@ jobs:
           name: ${{ github.ref_name }} - HongBing 维护版
           files: dist/*
           body: |
-            HongBing 维护版构建，基于 Wireless Battery（原项目已停止维护）。
+            HongBing 维护版构建，基于 [Wireless Battery](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor)。本维护版面向中文用户，新增小米 / VXE 配色并默认开启品牌色。
 
             本次更新内容见 [CHANGELOG.md](https://github.com/HongBing5/battery-monitor/blob/main/CHANGELOG.md)。
             安装与使用说明见仓库首页 README。
