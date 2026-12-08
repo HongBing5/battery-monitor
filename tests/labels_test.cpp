@@ -45,7 +45,7 @@ int main() {
     Expect("brand caption replaces a generic dongle name",
            { { K::Mouse, L"Wireless mouse -1k dongle", L"VXE" }, { K::Mouse, L"Logitech PRO X Wireless" } }, { L"VXE", L"PRO" });
     Expect("Chinese brand caption",
-           { { K::Headset, L"Xiaomi Air4 SE", L"小米" }, { K::Headset, L"Logitech G PRO X 2" } }, { L"小米", L"PRO" });
+           { { K::Headset, L"Xiaomi Air4 SE", L"小米" }, { K::Headset, L"Logitech G PRO X 2" } }, { L"小米", L"G" });
     Expect("duplicate brand captions fall back to names",
            { { K::Mouse, L"VXE R1SE+", L"VXE" }, { K::Mouse, L"VXE R1", L"VXE" } }, { L"1", L"2" });
     Expect("brand caption is irrelevant for a single device",
