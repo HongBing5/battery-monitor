@@ -55,6 +55,10 @@ reg delete "HKCU\Software\WirelessBattery" /v BrandColors /f
 **Windows 11 看不到托盘图标？**
 新图标默认收在任务栏的 `^` 里，把它拖到任务栏，或在“设置 → 个性化 → 任务栏 → 其他系统托盘图标”中打开。
 
+## 支持本项目
+
+本维护版完全免费、开源，打赏纯属自愿，**不影响任何功能**。如果它对你有用，可以通过 [爱发电](https://ifdian.net/a/hongbing5) 支持后续的维护和新设备适配——微信、支付宝都可以，也能单次自选金额，不必订阅。软件右键菜单里的「打赏支持...」会打开同一个页面。
+
 ## 本维护版更新内容
 
 见 [CHANGELOG.md](CHANGELOG.md)。开发者资料（完整设备清单、协议说明、编译方法、原项目致谢）保留在 [README.upstream.md](README.upstream.md)。

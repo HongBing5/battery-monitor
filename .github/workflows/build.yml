@@ -74,6 +74,6 @@ jobs:
             本次更新内容见 [CHANGELOG.md](https://github.com/HongBing5/battery-monitor/blob/main/CHANGELOG.md)。
             安装与使用说明见仓库首页 README。
 
-            已知限制：小米 Air4 SE 目前不向 Windows 暴露电量，任务栏不会显示。
+            已知限制：蓝牙设备需先连接 / 配对才会显示；未连接时 Windows 无电量数据，任务栏不显示。
 
             提示：安装包未做代码签名，SmartScreen 拦截时选「更多信息 → 仍要运行」。
