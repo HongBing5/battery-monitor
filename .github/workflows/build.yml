@@ -69,7 +69,12 @@ jobs:
           name: ${{ github.ref_name }} - HongBing 维护版
           files: dist/*
           body: |
-            HongBing 维护版构建，基于 [Wireless Battery](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor)。本维护版面向中文用户，新增小米 / VXE 配色并默认开启品牌色。
+            HongBing 维护版构建，基于 [Wireless Battery](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor)。本维护版面向中文用户，补充国内常见设备配色与使用说明。
+
+            下载哪个文件：
+            - 安装版：下载 `BatteryMonitor-HB-Setup-...exe`，双击运行，一路下一步即可。
+            - 便携版：下载 `BatteryMonitor-HB-...-portable.zip`，解压后运行 `WirelessBattery.exe`。
+            - `headsetcontrol-...tar.gz` 是源码构建依赖，普通用户无需下载。
 
             本次更新内容见 [CHANGELOG.md](https://github.com/HongBing5/battery-monitor/blob/main/CHANGELOG.md)。
             安装与使用说明见仓库首页 README。
