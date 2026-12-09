@@ -1,6 +1,7 @@
 #include <winver.h>
 
-// App icon by nik-txt (app.svg, made by make_icon.py): white for the exe and dark themes, black for light ones.
+// App icon: green battery + bolt, made by make_icon.py from app.svg. Both themes use the same green icon.
+// Upstream's original icon by nik-txt is kept as app.upstream.svg for attribution.
 1 ICON "app.ico"
 2 ICON "app_light.ico"
 1 24 "app.manifest"
@@ -18,8 +19,8 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "FileDescription", "Wireless Battery"
-      VALUE "ProductName", "Wireless Battery"
+      VALUE "FileDescription", "BatteryMonitor"
+      VALUE "ProductName", "BatteryMonitor"
       VALUE "FileVersion", "1.0.0"
       VALUE "ProductVersion", "1.0.0"
       VALUE "OriginalFilename", "WirelessBattery.exe"

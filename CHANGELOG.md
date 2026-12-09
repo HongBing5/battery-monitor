@@ -5,6 +5,7 @@
 - 产品名改为 BatteryMonitor，安装包改为 `BatteryMonitor-HB-Setup-...exe`，便携版改为 `BatteryMonitor-HB-...-portable.zip`，语义更清晰；开始菜单、卸载列表同步显示 BatteryMonitor。内部 exe 文件名与 AppId 保持不变，覆盖安装仍可识别为同一程序、设置不丢。
 - 移除原「请求支持某个设备」的在线提交功能（原会向 krisgfx.com 发送数据），右键菜单改为「反馈 / 请求新设备...」，点击后打开爱发电动态，在评论区留言即可反馈设备。程序不再因该功能联网。
 - 安装向导完成页的打赏链接由原作者 Ko-fi 改为 HongBing 的爱发电主页。
+- 软件图标更换为绿色电池 + 闪电图案，深色 / 浅色任务栏统一使用该绿色图标；原作者图标保留在 `res/app.upstream.svg` 以致谢。
 
 ## v1.0.9-hb3（HongBing 维护版第 3 版）
 
