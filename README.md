@@ -1,4 +1,4 @@
-# 外接设备电量显示（Wireless Battery · HB 维护版）
+# 外接设备电量显示（BatteryMonitor · HB 维护版）
 
 把无线鼠标、耳机、键盘、手柄的电量，直接显示在 Windows 任务栏右下角。不用打开厂商软件，不用装驱动。
 
@@ -8,9 +8,9 @@
 
 ## 下载与安装
 
-1. 打开 [Releases 页面](https://github.com/HongBing5/battery-monitor/releases)，下载最新的 `WirelessBattery-Setup-...exe`。
+1. 打开 [Releases 页面](https://github.com/HongBing5/battery-monitor/releases)，下载最新的 `BatteryMonitor-HB-Setup-...exe`。
 2. 双击运行，一路点“下一步”即可。**不需要管理员权限**，也不需要先卸载旧版本——直接覆盖安装，设置不会丢。
-3. 不想安装：下载 `WirelessBattery-...-portable.zip`，解压后运行 `WirelessBattery.exe`。
+3. 不想安装：下载 `BatteryMonitor-HB-...-portable.zip`，解压后运行 `WirelessBattery.exe`。
 
 > 如果 Windows 提示“已保护你的电脑”，点 **更多信息 → 仍要运行**。程序没有做代码签名，这是正常提示。
 
@@ -43,7 +43,7 @@ WirelessBattery.exe --list
 ## 常见问题
 
 **任务栏上没显示电量？**
-先确认 Windows 自己能看到该设备的电量；能看到却仍不显示，右键菜单选择“请求支持某个设备...”反馈（只有点“发送”时才会联网）。
+先确认 Windows 自己能看到该设备的电量；能看到却仍不显示，可右键菜单选择“反馈 / 请求新设备...”到爱发电动态评论区留言说明设备型号。
 
 **品牌颜色没生效？**
 右键菜单里确认“品牌颜色”是开着的。如果以前手动关过，旧设置会覆盖新默认值，执行下面的命令清除后重启程序：
