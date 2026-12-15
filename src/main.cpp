@@ -19,6 +19,8 @@
 #include "labels.h"
 #include "refresh_policy.h"
 #include "report.h"
+#include "update_check.h"
+#include "update_version.h"
 #include "widget.h"
 
 namespace {
@@ -26,6 +28,7 @@ namespace {
 constexpr UINT WM_TRAY = WM_APP + 1;
 constexpr UINT WM_RESULTS = WM_APP + 2;
 constexpr UINT WM_WIDGET_CLICK = WM_APP + 3;
+constexpr UINT WM_UPDATE_FOUND = WM_APP + 4;
 constexpr UINT_PTR TIMER_DEBOUNCE = 1;
 constexpr UINT_PTR TIMER_WIDGET = 2;
 constexpr DWORD POLL_INTERVAL_MS = 60 * 1000;
@@ -34,7 +37,7 @@ constexpr UINT PLACEHOLDER_ID = 1;
 
 enum MenuId : UINT {
     ID_REFRESH = 100, ID_AUTOSTART, ID_HIDE_LAST_KNOWN, ID_WIDGET_BACKGROUND, ID_EXIT, ID_MODE_WIDGET, ID_MODE_TRAY, ID_SUPPORT, ID_REPORT,
-    ID_BRAND_COLORS, ID_STACKED,
+    ID_BRAND_COLORS, ID_STACKED, ID_UPDATE,
     ID_LANG_AUTO = 400, ID_LANG_ADD, ID_LANG_FIRST,  // "Language": ID_LANG_FIRST + 0..63
     ID_MONITOR_ALL = 300, ID_MONITOR_MAIN, ID_MONITOR_FIRST,  // "Show the widget on": ID_MONITOR_FIRST + 0..31
     ID_DEVICE_FIRST = 1000
@@ -49,7 +52,7 @@ const wchar_t* kSettingsKey = L"Software\\WirelessBattery";
 
 HINSTANCE g_inst;
 HWND g_hwnd;
-HANDLE g_refreshEvt, g_stopEvt, g_worker;
+HANDLE g_refreshEvt, g_stopEvt, g_worker, g_updater;
 UINT g_taskbarCreatedMsg;
 bool g_lightTaskbar;
 bool g_wantWidget = true;      // user's choice: taskbar widget (default) or tray icons
@@ -59,6 +62,8 @@ std::wstring g_widgetMonitor = L"all";  // which taskbars show the widget: "all"
 bool g_widgetBackground = false;  // draw a plate behind the taskbar text (transparent taskbar themes)
 bool g_stacked = false;      // icon above the percentage (menu option)
 bool g_brandColors = true;  // ON by default in this fork; known brands get their color (Razer green, Logitech blue, ...)
+std::string g_updateTag;       // newest published tag (e.g. "v1.0.9-hb8"); empty = no newer version
+bool g_updateNotified = false; // balloon is shown once per session
 
 struct TrayEntry {
     UINT uid = 0;
@@ -720,6 +725,14 @@ void ShowMenu() {
     AppendMenuW(m, MF_STRING | (AutostartEnabled() ? MF_CHECKED : 0), ID_AUTOSTART, T(L"Start with Windows"));
     AppendMenuW(m, MF_STRING, ID_REPORT, T(L"Request support for a device..."));
     AppendMenuW(m, MF_STRING, ID_SUPPORT, T(L"Support the project..."));
+    std::wstring updateLabel;
+    if (g_updateTag.empty()) {
+        updateLabel = T(L"Check for updates / About...");
+    } else {
+        const std::wstring v(g_updateTag.begin(), g_updateTag.end());
+        updateLabel = TF(L"New version {version} available - click to download", { { L"version", v } });
+    }
+    AppendMenuW(m, MF_STRING, ID_UPDATE, updateLabel.c_str());
     AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(m, MF_STRING, ID_EXIT, T(L"Exit"));
     POINT pt;
@@ -744,6 +757,7 @@ void ShowMenu() {
         case ID_MODE_TRAY: SetMode(false); break;
         case ID_SUPPORT: ShellExecuteW(nullptr, L"open", L"https://ifdian.net/a/hongbing5", nullptr, nullptr, SW_SHOWNORMAL); break;
         case ID_REPORT: ShellExecuteW(nullptr, L"open", L"https://afdian.com/p/78995c9cf2be11f1ad3152540083324c", nullptr, nullptr, SW_SHOWNORMAL); break;
+        case ID_UPDATE: ShellExecuteW(nullptr, L"open", L"https://github.com/HongBing5/battery-monitor/releases/latest", nullptr, nullptr, SW_SHOWNORMAL); break;
         case ID_EXIT: DestroyWindow(g_hwnd); break;
         default:
             if (cmd >= ID_LANG_FIRST && cmd < ID_LANG_FIRST + languages.size()) {
@@ -816,6 +830,18 @@ DWORD WINAPI Worker(LPVOID) {
     }
 }
 
+// One-shot update check a few seconds after startup. Any failure stays silent; the app never
+// depends on network access for its main function.
+DWORD WINAPI UpdateChecker(LPVOID) {
+    if (WaitForSingleObject(g_stopEvt, 8000) == WAIT_OBJECT_0) return 0;
+    const std::string latest = update_check::LatestTag();
+    if (latest.empty()) return 0;
+    if (!update_version::IsNewer(APP_VERSION, latest)) return 0;
+    g_updateTag = latest;
+    PostMessageW(g_hwnd, WM_UPDATE_FOUND, 0, 0);
+    return 0;
+}
+
 void RefreshSoon(UINT ms) { SetTimer(g_hwnd, TIMER_DEBOUNCE, ms, nullptr); }
 
 LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
@@ -831,6 +857,25 @@ LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             auto* v = reinterpret_cast<std::vector<DeviceStatus>*>(lp);
             OnResults(*v);
             delete v;
+            return 0;
+        }
+        case WM_UPDATE_FOUND: {
+            if (g_updateNotified || g_updateTag.empty()) return 0;
+            g_updateNotified = true;
+            const std::wstring v(g_updateTag.begin(), g_updateTag.end());
+            const std::wstring info = TF(L"New version {version} available. Click the tray icon for details.",
+                                         { { L"version", v } });
+            if (g_placeholder) {
+                TrayCall(NIM_MODIFY, PLACEHOLDER_ID, g_placeholderIcon,
+                         std::wstring(L"BatteryMonitor\n") + T(L"No devices with battery info found"),
+                         L"BatteryMonitor", info);
+            } else {
+                for (auto& [key, e] : g_entries) {
+                    if (!e.added) continue;
+                    TrayCall(NIM_MODIFY, e.uid, e.icon, e.st.name, L"BatteryMonitor", info);
+                    break;
+                }
+            }
             return 0;
         }
         case WM_TRAY:
@@ -867,6 +912,7 @@ LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             widget::Destroy();
             SetEvent(g_stopEvt);
             if (g_worker) WaitForSingleObject(g_worker, 5000);
+            if (g_updater) WaitForSingleObject(g_updater, 5000);
             for (auto& [k, e] : g_entries) {
                 if (e.added) TrayDelete(e.uid);
                 if (e.icon) DestroyIcon(e.icon);
@@ -994,6 +1040,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmdLine, int) {
     UpdatePlaceholder();  // something to click on until the first poll finishes
     SetTimer(g_hwnd, TIMER_WIDGET, 1000, nullptr);
     g_worker = CreateThread(nullptr, 0, Worker, nullptr, 0, nullptr);
+    g_updater = CreateThread(nullptr, 0, UpdateChecker, nullptr, 0, nullptr);
 
     MSG m;
     while (GetMessageW(&m, nullptr, 0, 0) > 0) {
@@ -1005,6 +1052,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmdLine, int) {
     while (PeekMessageW(&m, nullptr, WM_RESULTS, WM_RESULTS, PM_REMOVE)) delete reinterpret_cast<std::vector<DeviceStatus>*>(m.lParam);
     if (notify) UnregisterDeviceNotification(notify);
     if (g_worker) CloseHandle(g_worker);
+    if (g_updater) CloseHandle(g_updater);
     ReleaseMutex(mutex);
     return 0;
 }

@@ -1,6 +1,10 @@
 # Builds WirelessBattery.exe with MinGW-w64 (MSYS2 MINGW64/UCRT64 shell, or any mingw g++ on PATH).
 CXX      ?= g++
 WINDRES  ?= windres
+# Version comes from the git tag at release time; local builds stay 0.0.0.
+# Quoted so the C++ side sees a string literal.
+VERSION  ?= 0.0.0
+APP_VERSION_DEF := -DAPP_VERSION=\"$(VERSION)\"
 CXXFLAGS ?= -std=c++17 -Os -Wall -Wno-missing-field-initializers -ffunction-sections -fdata-sections \
             -D_WIN32_WINNT=0x0A00 -DWINVER=0x0A00
 LDFLAGS  ?= -municode -mwindows -static -s -Wl,--gc-sections
@@ -14,7 +18,7 @@ WirelessBattery.exe: $(OBJ)
 
 build/%.o: src/%.cpp $(wildcard src/*.h src/drivers/*.h)
 	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -municode -c $< -o $@
+	$(CXX) $(CXXFLAGS) $(APP_VERSION_DEF) -municode -c $< -o $@
 
 # Every lang/*.txt is a built-in UI language: joined into one resource, each after an "@file <name>" line.
 build/languages.txt: $(wildcard lang/*.txt)
@@ -74,5 +78,7 @@ test:
 	./build/refresh_policy_test.exe
 	$(CXX) -std=c++17 -O2 -Wall tests/hecate_g3m_protocol_test.cpp -o build/hecate_g3m_protocol_test.exe
 	./build/hecate_g3m_protocol_test.exe
+	$(CXX) -std=c++17 -O2 -Wall tests/update_version_test.cpp -o build/update_version_test.exe
+	./build/update_version_test.exe
 
 .PHONY: clean test
