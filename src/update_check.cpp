@@ -1,5 +1,6 @@
 #include "update_check.h"
 
+#include <windows.h>
 #include <winhttp.h>
 
 #include <string>
