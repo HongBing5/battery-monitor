@@ -70,5 +70,9 @@ test:
 	./build/labels_test.exe
 	$(CXX) $(CXXFLAGS) tests/brands_test.cpp src/brands.cpp -o build/brands_test.exe
 	./build/brands_test.exe
+	$(CXX) -std=c++17 -O2 -Wall tests/refresh_policy_test.cpp -o build/refresh_policy_test.exe
+	./build/refresh_policy_test.exe
+	$(CXX) -std=c++17 -O2 -Wall tests/hecate_g3m_protocol_test.cpp -o build/hecate_g3m_protocol_test.exe
+	./build/hecate_g3m_protocol_test.exe
 
 .PHONY: clean test

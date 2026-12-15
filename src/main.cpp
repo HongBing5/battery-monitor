@@ -17,6 +17,7 @@
 #include "devices.h"
 #include "i18n.h"
 #include "labels.h"
+#include "refresh_policy.h"
 #include "report.h"
 #include "widget.h"
 
@@ -345,7 +346,7 @@ std::wstring StatusText(const TrayEntry& e) {
     return t;
 }
 
-void TrayCall(DWORD msg, UINT uid, HICON icon, const std::wstring& tip, const wchar_t* infoTitle = nullptr,
+bool TrayCall(DWORD msg, UINT uid, HICON icon, const std::wstring& tip, const wchar_t* infoTitle = nullptr,
               const std::wstring& info = L"") {
     NOTIFYICONDATAW nid{ sizeof(nid) };
     nid.hWnd = g_hwnd;
@@ -360,11 +361,23 @@ void TrayCall(DWORD msg, UINT uid, HICON icon, const std::wstring& tip, const wc
         CopyTip(nid.szInfo, ARRAYSIZE(nid.szInfo), info);
         nid.dwInfoFlags = NIIF_WARNING;
     }
-    Shell_NotifyIconW(msg, &nid);
-    if (msg == NIM_ADD) {
+    bool ok = Shell_NotifyIconW(msg, &nid) != FALSE;
+    if (ok && msg == NIM_ADD) {
         nid.uVersion = NOTIFYICON_VERSION_4;
         Shell_NotifyIconW(NIM_SETVERSION, &nid);
     }
+    return ok;
+}
+
+// Adds or updates a tray icon; returns whether the shell has it. While Explorer is busy at sign-in,
+// NIM_ADD can time out and report failure although the icon was added, and NIM_MODIFY fails for an icon
+// the shell does not have, so each falls back to the other. Callers keep `added` false on failure so
+// the once-a-second Reconcile() retries.
+bool TrayShow(bool added, UINT uid, HICON icon, const std::wstring& tip, const wchar_t* infoTitle = nullptr,
+              const std::wstring& info = L"") {
+    if (TrayCall(added ? NIM_MODIFY : NIM_ADD, uid, icon, tip, infoTitle, info)) return true;
+    if (TrayCall(added ? NIM_ADD : NIM_MODIFY, uid, icon, tip, infoTitle, info)) return true;
+    return false;
 }
 
 void TrayDelete(UINT uid) {
@@ -383,8 +396,8 @@ void UpdatePlaceholder() {
     for (auto& [k, e] : g_entries) any |= e.added;
     if (!any && !g_placeholder) {
         if (!g_placeholderIcon) g_placeholderIcon = RenderIcon(L"-", -1, Foreground(), Foreground(), true);
-        TrayCall(NIM_ADD, PLACEHOLDER_ID, g_placeholderIcon, std::wstring(L"Wireless Battery\n") + T(L"No devices with battery info found"));
-        g_placeholder = true;
+        g_placeholder = TrayShow(false, PLACEHOLDER_ID, g_placeholderIcon,
+                                 std::wstring(L"Wireless Battery\n") + T(L"No devices with battery info found"));
     } else if (any && g_placeholder) {
         TrayDelete(PLACEHOLDER_ID);
         g_placeholder = false;
@@ -418,8 +431,7 @@ void ApplyEntry(TrayEntry& e) {
         infoTitle = T(L"Low battery");
         info = TF(L"{name} is at {percent}%", { { L"name", s.name }, { L"percent", std::to_wstring(s.percent) } });
     }
-    TrayCall(e.added ? NIM_MODIFY : NIM_ADD, e.uid, e.icon, tip, infoTitle, info);
-    e.added = true;
+    e.added = TrayShow(e.added, e.uid, e.icon, tip, infoTitle, info);
 }
 
 int KindOrder(DeviceKind k) {  // default order: headset first, then mouse, ...
@@ -537,6 +549,14 @@ void Reconcile() {
         UpdateWidget();
     } else if (g_useWidget) {
         widget::Reposition();
+    } else {
+        // Retry tray icons whose NIM_ADD failed while the notification area was starting.
+        bool anyAdded = false;
+        for (auto& [k, e] : g_entries) {
+            if (!e.added && IsShown(e)) ApplyEntry(e);
+            anyAdded |= e.added;
+        }
+        if (anyAdded == g_placeholder) UpdatePlaceholder();
     }
 }
 
@@ -781,16 +801,18 @@ std::vector<DeviceStatus> DemoDevices() {
 }
 
 DWORD WINAPI Worker(LPVOID) {
-    // At sign-in a USB receiver may enumerate before its wireless link is ready.
-    constexpr DWORD startupPollDelays[] = { 3000, 7000, 15000 };
-    size_t startupPoll = 0;
+    // At sign-in a USB receiver may enumerate before its wireless link is ready. Keep polling a few
+    // extra times, and do not let boot-time HID arrivals consume those extra steps.
+    refresh_policy::Startup startup;
+    startup.Begin();
     HANDLE events[2] = { g_stopEvt, g_refreshEvt };
     for (;;) {
         auto* v = new std::vector<DeviceStatus>(g_demo ? DemoDevices() : PollAllDevices());
         if (!PostMessageW(g_hwnd, WM_RESULTS, 0, (LPARAM)v)) delete v;
-        DWORD delay = POLL_INTERVAL_MS;
-        if (startupPoll < ARRAYSIZE(startupPollDelays)) delay = startupPollDelays[startupPoll++];
-        if (WaitForMultipleObjects(2, events, FALSE, delay) == WAIT_OBJECT_0) return 0;
+        DWORD delay = (DWORD)startup.DelayAfterPoll(POLL_INTERVAL_MS);
+        DWORD wait = WaitForMultipleObjects(2, events, FALSE, delay);
+        if (wait == WAIT_OBJECT_0) return 0;
+        startup.OnWaitFinished(wait == WAIT_TIMEOUT);  // event wake (WAIT_OBJECT_0+1) must not spend a step
     }
 }
 
