@@ -6,7 +6,7 @@
 
 [⬇️ 下载最新版](https://github.com/HongBing5/battery-monitor/releases/latest) · [📝 更新记录](CHANGELOG.md) · [💬 反馈 / 打赏](https://ifdian.net/a/hongbing5)
 
-当前版本：**v1.0.9-hb8** ｜ Windows 🪟 ｜ GPL-3.0 开源协议
+当前版本：**v1.0.9-hb9** ｜ Windows 🪟 ｜ GPL-3.0 开源协议
 
 ![任务栏显示效果](docs/screenshot.png)
 
@@ -41,6 +41,7 @@
 ## 🔌 支持哪些设备
 
 - **常见品牌**：Logitech、Razer、SteelSeries、Corsair、HyperX、小米、VXE、ROG、JBL、Jabra、PlayStation / Xbox 手柄等
+- **迈从 V9 Pro 耳机**（`291D:385D`）、**A5 V2 Ultra 鼠标**（`3837:100C / 41E4:1101 / 1102`）已加入支持，欢迎实机反馈
 - **HECATE G3M PRO**（`320F:706E / 706B`）已加入支持，欢迎实机反馈
 - **任意蓝牙设备**：只要 Windows「设置 → 蓝牙和其他设备」里能看到电量，这里就能显示
 - **耳机**：内置 HeadsetControl，支持大量型号
