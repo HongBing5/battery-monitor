@@ -104,8 +104,11 @@ int main() {
     assert(ctx.out.empty() && opens == 0);  // shared VID: never probe another product
     product = L"MCHOSE A5 V2 Ultra";
 
-    // Zero payload means asleep, not 0%; out-of-range values are rejected.
-    ctx = Poll(Collection(), { Reply(0x12, 0x41E4, 0, 0, 0) });
+    // An all-zero decoded payload means asleep, not 0%; out-of-range values are rejected.
+    std::vector<BYTE> asleep(65, 0xFF);
+    asleep[0] = 0x12;
+    asleep[1] = 0xF9;
+    ctx = Poll(Collection(), { asleep });
     assert(ctx.out.size() == 1 && ctx.out[0].asleep && ctx.out[0].percent == -1);
     ctx = Poll(Collection(), { Reply(0x12, 0x41E4, 101) });
     assert(ctx.out.empty());
