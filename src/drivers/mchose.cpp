@@ -31,7 +31,7 @@ const BYTE kCmdStatus = 0x06;
 const BYTE kReports[] = { 0x12, 0x11 };
 
 // Returns 1 for a status reply, 0 for a valid echo with an empty payload (mouse asleep), -1 otherwise.
-int ParseStatus(const std::vector<BYTE>& r, BYTE report, int& level, int& charging, int& flags) {
+int ParseStatus(const std::vector<BYTE>& r, BYTE report, USHORT vid, int& level, int& charging, int& flags) {
     if (r.size() < 13 || r[0] != report || r[1] != (kCmdStatus ^ 0xFF)) return -1;
     BYTE p[11];
     for (int i = 0; i < 11; i++) p[i] = r[2 + i] ^ 0xFF;
@@ -40,7 +40,10 @@ int ParseStatus(const std::vector<BYTE>& r, BYTE report, int& level, int& chargi
         if (b) allZero = false;
     if (allZero) return 0;
     const USHORT pairedVid = (USHORT)(p[0] | (p[1] << 8));
-    if (pairedVid != kVid && pairedVid != kVidRealtek && pairedVid != kCableVid) return -1;
+    const bool expected = pairedVid == vid ||
+                          (vid == kVidRealtek && pairedVid == kCableVid) ||
+                          (vid == kVid && pairedVid == kVidRealtek);  // L7 Ultra+ on 5253:1020
+    if (!expected) return -1;
     level = p[9];
     charging = p[10];
     flags = p[8];
@@ -67,7 +70,7 @@ void PollProduct(PollContext& ctx, USHORT vid, USHORT pid) {
                 if (!d.SetFeature(req)) break;
                 Sleep(120);
                 if (!d.GetFeature(report, r)) continue;
-                int st = ParseStatus(r, report, level, charging, flags);
+                int st = ParseStatus(r, report, vid, level, charging, flags);
                 if (st > state) state = st;
             }
             if (state == 1 || (!a5Cable && state == 0)) break;

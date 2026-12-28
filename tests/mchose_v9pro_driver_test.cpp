@@ -10,7 +10,7 @@ int opens = 0, writes = 0;
 
 HidColl Collection(USHORT page = 0xFF90, USHORT inLen = 64, USHORT outLen = 64) {
     HidColl c;
-    c.path = L"mchose-v9pro";
+    c.path = L"\\\\?\\usb#vid_291d&pid_385d&mi_00&col05#battery";
     c.vid = 0x291D;
     c.pid = 0x385D;
     c.caps.UsagePage = page;
@@ -102,6 +102,10 @@ int main() {
     assert(ctx.out.empty() && opens == before);
     ctx = Poll(Collection(0xFF90, 64, 63), { Battery(50) });
     assert(ctx.out.empty() && opens == before);
+    auto otherCollection = Collection();
+    otherCollection.path = L"\\\\?\\usb#vid_291d&pid_385d&mi_00&col04#other";
+    ctx = Poll(otherCollection, { Battery(50) });
+    assert(ctx.out.empty() && opens == before);  // never query the non-battery collection
 
     puts("MCHOSE V9 Pro driver tests passed");
 }

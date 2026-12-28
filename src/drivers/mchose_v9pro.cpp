@@ -17,6 +17,14 @@ constexpr int kReportLen = 64;
 
 enum class Reply { None, Off, Level };
 
+bool IsBatteryCollection(const HidColl& c) {
+    if (c.page() != 0xFF90 || c.usage() != 0x0001 || c.inLen() != kReportLen || c.outLen() != kReportLen) return false;
+    // The receiver exposes several collections; only MI_00/col05 carries battery reports.
+    std::wstring path = c.path;
+    for (wchar_t& ch : path) if (ch >= L'A' && ch <= L'Z') ch = (wchar_t)(ch + (L'a' - L'A'));
+    return path.find(L"&col05&") != std::wstring::npos;
+}
+
 Reply ParseBattery(const std::vector<BYTE>& r, int& percent) {
     if (r.size() != kReportLen || r[0] != kReport || r[1] != kOp) return Reply::None;
     if (r[2] == 0) return Reply::Off;
@@ -53,9 +61,7 @@ Reply Query(const HidColl& c, int& percent) {
 
 void PollMchoseV9Pro(PollContext& ctx) {
     if (ctx.IsClaimed(kVid, kPid)) return;
-    for (const HidColl* c : ctx.Find(kVid, kPid, [](const HidColl& c) {
-             return c.page() == 0xFF90 && c.usage() == 0x0001 && c.inLen() == kReportLen && c.outLen() == kReportLen;
-         })) {
+    for (const HidColl* c : ctx.Find(kVid, kPid, IsBatteryCollection)) {
         int percent = -1;
         Reply got = Query(*c, percent);
         if (got == Reply::None) continue;
