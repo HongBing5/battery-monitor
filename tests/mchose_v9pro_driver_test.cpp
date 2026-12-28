@@ -95,17 +95,16 @@ int main() {
     assert(ctx.out.empty());
 
     // Only the exact V9 Pro receiver and its 64-byte vendor collection are opened.
-    int before = opens;
     ctx = Poll(Collection(0xFF07), { Battery(50) });
-    assert(ctx.out.empty() && opens == before);
+    assert(ctx.out.empty() && opens == 0);
     ctx = Poll(Collection(0xFF90, 63, 64), { Battery(50) });
-    assert(ctx.out.empty() && opens == before);
+    assert(ctx.out.empty() && opens == 0);
     ctx = Poll(Collection(0xFF90, 64, 63), { Battery(50) });
-    assert(ctx.out.empty() && opens == before);
+    assert(ctx.out.empty() && opens == 0);
     auto otherCollection = Collection();
     otherCollection.path = L"\\\\?\\usb#vid_291d&pid_385d&mi_00&col04#other";
     ctx = Poll(otherCollection, { Battery(50) });
-    assert(ctx.out.empty() && opens == before);  // never query the non-battery collection
+    assert(ctx.out.empty() && opens == 0);  // never query the non-battery collection
 
     puts("MCHOSE V9 Pro driver tests passed");
 }
