@@ -22,7 +22,7 @@ bool IsBatteryCollection(const HidColl& c) {
     // The receiver exposes several collections; only MI_00/col05 carries battery reports.
     std::wstring path = c.path;
     for (wchar_t& ch : path) if (ch >= L'A' && ch <= L'Z') ch = (wchar_t)(ch + (L'a' - L'A'));
-    return path.find(L"&col05&") != std::wstring::npos;
+    return path.find(L"&col05#") != std::wstring::npos;
 }
 
 Reply ParseBattery(const std::vector<BYTE>& r, int& percent) {
